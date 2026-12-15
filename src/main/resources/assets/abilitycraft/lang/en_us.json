@@ -1,0 +1,47 @@
+{
+  "key.categories.abilitycraft": "Ability Craft",
+  "key.abilitycraft.open_craft": "Open Ability Craft Menu",
+  "key.abilitycraft.use_ability": "Use Equipped Ability",
+
+  "fundamental.abilitycraft.heat": "Heat",
+  "fundamental.abilitycraft.lightning": "Lightning",
+  "fundamental.abilitycraft.frost": "Frost",
+  "fundamental.abilitycraft.sound": "Sound",
+  "fundamental.abilitycraft.wind": "Wind",
+  "fundamental.abilitycraft.time": "Time",
+  "fundamental.abilitycraft.shadow": "Shadow",
+  "fundamental.abilitycraft.void": "Void",
+  "fundamental.abilitycraft.blood": "Blood",
+  "fundamental.abilitycraft.stone": "Stone",
+  "fundamental.abilitycraft.light": "Light",
+  "fundamental.abilitycraft.nature": "Nature",
+  "fundamental.abilitycraft.gravity": "Gravity",
+
+  "ability.abilitycraft.name1": "%1$s",
+  "ability.abilitycraft.name2": "%2$s of %1$s",
+  "ability.abilitycraft.name3": "%3$s of %1$s %2$s",
+
+  "screen.abilitycraft.craft": "Ability Craft",
+  "screen.abilitycraft.points": "Points: %s",
+  "screen.abilitycraft.craft_button": "Craft",
+  "screen.abilitycraft.abilities": "Your abilities (click to equip):",
+  "screen.abilitycraft.more": "+%s more",
+
+  "hud.abilitycraft.points": "Points: %s",
+  "hud.abilitycraft.cooldown": "Cooldown: %ss",
+
+  "message.abilitycraft.used": "Used %s!",
+  "message.abilitycraft.crafted": "Crafted %s! It was equipped.",
+  "message.abilitycraft.unlocked": "Unlocked fundamental: %s",
+  "message.abilitycraft.locked": "%s is locked! Click it in the menu to unlock.",
+  "message.abilitycraft.no_points": "Not enough points! You need %s.",
+  "message.abilitycraft.none_equipped": "No ability equipped! Craft one with [K].",
+  "message.abilitycraft.cooldown": "Ability on cooldown: %ss",
+  "message.abilitycraft.points_gained": "+%s points (%s)",
+
+  "command.abilitycraft.points_set": "Set %s's points to %s",
+  "command.abilitycraft.points_added": "Added %s points to %s",
+  "command.abilitycraft.unlocked_all": "Unlocked all fundamentals for %s",
+  "command.abilitycraft.reset": "Reset Ability Craft progress for %s",
+  "command.abilitycraft.info": "%s: %s points, %s/%s fundamentals unlocked. Abilities:"
+}
