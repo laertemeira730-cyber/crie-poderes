@@ -2,7 +2,6 @@
   "key.categories.abilitycraft": "Ability Craft",
   "key.abilitycraft.open_craft": "Abrir menu de criação",
   "key.abilitycraft.use_ability": "Usar habilidade equipada",
-
   "fundamental.abilitycraft.heat": "Calor",
   "fundamental.abilitycraft.lightning": "Raio",
   "fundamental.abilitycraft.frost": "Gelo",
@@ -16,32 +15,30 @@
   "fundamental.abilitycraft.light": "Luz",
   "fundamental.abilitycraft.nature": "Natureza",
   "fundamental.abilitycraft.gravity": "Gravidade",
-
   "ability.abilitycraft.name1": "%1$s",
   "ability.abilitycraft.name2": "%2$s de %1$s",
   "ability.abilitycraft.name3": "%3$s de %1$s e %2$s",
-
-  "screen.abilitycraft.craft": "Criação de Habilidades",
-  "screen.abilitycraft.points": "Pontos: %s",
-  "screen.abilitycraft.craft_button": "Criar",
-  "screen.abilitycraft.abilities": "Suas habilidades (clique para equipar):",
-  "screen.abilitycraft.more": "+%s mais",
-
-  "hud.abilitycraft.points": "Pontos: %s",
+  "screen.abilitycraft.craft": "CRIAÇÃO DE HABILIDADES",
+  "screen.abilitycraft.fundamentals": "FUNDAMENTOS",
+  "screen.abilitycraft.abilities": "SUAS HABILIDADES",
+  "screen.abilitycraft.empty": "Crie sua primeira habilidade acima!",
+  "screen.abilitycraft.craft_button": "CRIAR (%s Nv)",
+  "screen.abilitycraft.unlock": "DESBLOQUEAR",
+  "screen.abilitycraft.levels_short": "%s Nv",
+  "screen.abilitycraft.selected": "SELECIONADO",
+  "screen.abilitycraft.equipped": "EQUIPADA",
+  "screen.abilitycraft.tap_equip": "TOQUE P/ EQUIPAR",
+  "screen.abilitycraft.xp_pill": "%s Nv",
   "hud.abilitycraft.cooldown": "Recarga: %ss",
-
   "message.abilitycraft.used": "Usou %s!",
   "message.abilitycraft.crafted": "Criou %s! A habilidade foi equipada.",
   "message.abilitycraft.unlocked": "Fundamento desbloqueado: %s",
   "message.abilitycraft.locked": "%s está bloqueado! Clique nele no menu para desbloquear.",
-  "message.abilitycraft.no_points": "Pontos insuficientes! Você precisa de %s.",
+  "message.abilitycraft.no_levels": "Níveis de XP insuficientes! Você precisa de %s níveis.",
   "message.abilitycraft.none_equipped": "Nenhuma habilidade equipada! Crie uma com [K].",
   "message.abilitycraft.cooldown": "Habilidade em recarga: %ss",
-  "message.abilitycraft.points_gained": "+%s pontos (%s)",
-
-  "command.abilitycraft.points_set": "Pontos de %s definidos para %s",
-  "command.abilitycraft.points_added": "Adicionados %s pontos para %s",
+  "command.abilitycraft.xp_given": "Deu %s níveis de XP para %s",
   "command.abilitycraft.unlocked_all": "Todos os fundamentos desbloqueados para %s",
   "command.abilitycraft.reset": "Progresso do Ability Craft resetado para %s",
-  "command.abilitycraft.info": "%s: %s pontos, %s/%s fundamentos desbloqueados. Habilidades:"
+  "command.abilitycraft.info": "%s: nível %s, %s/%s fundamentos desbloqueados. Habilidades:"
 }

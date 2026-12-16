@@ -6,7 +6,6 @@ import com.vibe.abilitycraft.network.ModNetwork;
 import com.vibe.abilitycraft.network.SyncProgressS2CPacket;
 import com.vibe.abilitycraft.network.UseAbilityC2SPacket;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -41,7 +40,6 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
             event.registerAboveAll("ability_cooldown", COOLDOWN_OVERLAY);
-            event.registerAboveAll("ability_points", POINTS_OVERLAY);
         }
     }
 
@@ -52,14 +50,6 @@ public final class ClientSetup {
         }
         String text = Component.translatable("hud.abilitycraft.cooldown", remaining / 20 + 1).getString();
         graphics.drawCenteredString(Minecraft.getInstance().font, text, width / 2, height - 59, 0xFFFFFF);
-    };
-
-    private static final IGuiOverlay POINTS_OVERLAY = (gui, graphics, partialTick, width, height) -> {
-        if (Minecraft.getInstance().player == null || Minecraft.getInstance().options.hideGui) {
-            return;
-        }
-        String text = Component.translatable("hud.abilitycraft.points", ClientProgress.getPoints()).getString();
-        graphics.drawString(Minecraft.getInstance().font, text, 6, 6, 0xFFD75E);
     };
 
     @SubscribeEvent
@@ -82,6 +72,6 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        ClientProgress.update(new SyncProgressS2CPacket(0, "", "", "", 0));
+        ClientProgress.update(new SyncProgressS2CPacket("", "", "", 0));
     }
 }

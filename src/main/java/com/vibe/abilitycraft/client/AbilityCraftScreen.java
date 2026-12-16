@@ -1,36 +1,40 @@
 package com.vibe.abilitycraft.client;
 
+import com.vibe.abilitycraft.AbilityCraft;
+import com.vibe.abilitycraft.Config;
+import com.vibe.abilitycraft.ability.AbilityDefinition;
 import com.vibe.abilitycraft.ability.AbilityNames;
 import com.vibe.abilitycraft.ability.AbilityResolver;
 import com.vibe.abilitycraft.ability.Fundamental;
+import com.vibe.abilitycraft.client.ui.AbilityCard;
+import com.vibe.abilitycraft.client.ui.FundamentalCard;
+import com.vibe.abilitycraft.client.ui.UiRender;
 import com.vibe.abilitycraft.network.CraftAbilityC2SPacket;
 import com.vibe.abilitycraft.network.EquipAbilityC2SPacket;
 import com.vibe.abilitycraft.network.ModNetwork;
 import com.vibe.abilitycraft.network.UnlockFundamentalC2SPacket;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class AbilityCraftScreen extends Screen {
 
-    private static final int GRID_COLUMNS = 5;
-    private static final int BUTTON_WIDTH = 92;
-    private static final int BUTTON_HEIGHT = 20;
-    private static final int PANEL_WIDTH = 5 * (BUTTON_WIDTH + 4) + 8;
-    private static final int PANEL_HEIGHT = 210;
+    private static final int COLUMNS = 3;
+    private static final int CARD_WIDTH = 70;
+    private static final int CARD_HEIGHT = 24;
+    private static final int CARD_GAP = 3;
+    private static final int PANEL_WIDTH = COLUMNS * CARD_WIDTH + (COLUMNS - 1) * CARD_GAP + 12;
 
     private final List<Fundamental> selected = new ArrayList<>();
     private int leftPos;
     private int topPos;
     private List<String> lastAbilities = List.of();
-    private int lastPoints = -1;
+    private int lastUnlockedCount = -1;
 
     public AbilityCraftScreen() {
         super(Component.translatable("screen.abilitycraft.craft"));
@@ -39,55 +43,58 @@ public class AbilityCraftScreen extends Screen {
     @Override
     protected void init() {
         this.leftPos = (this.width - PANEL_WIDTH) / 2;
-        this.topPos = (this.height - PANEL_HEIGHT) / 2;
+        this.topPos = (this.height - 250) / 2;
         this.lastAbilities = List.copyOf(ClientProgress.getAbilities());
-        this.lastPoints = ClientProgress.getPoints();
+        this.lastUnlockedCount = ClientProgress.getUnlocked().size();
 
         Fundamental[] fundamentals = Fundamental.values();
         for (int i = 0; i < fundamentals.length; i++) {
-            int column = i % GRID_COLUMNS;
-            int row = i / GRID_COLUMNS;
-            int x = this.leftPos + 4 + column * (BUTTON_WIDTH + 4);
-            int y = this.topPos + 34 + row * (BUTTON_HEIGHT + 4);
+            int column = i % COLUMNS;
+            int row = i / COLUMNS;
+            int x = this.leftPos + 6 + column * (CARD_WIDTH + CARD_GAP);
+            int y = this.topPos + 32 + row * (CARD_HEIGHT + CARD_GAP);
             Fundamental fundamental = fundamentals[i];
-            addRenderableWidget(Button.builder(fundamentalLabel(fundamental), button -> onClick(fundamental))
-                    .bounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT)
-                    .build());
+            boolean unlocked = ClientProgress.getUnlocked().contains(fundamental.id());
+            addRenderableWidget(new FundamentalCard(fundamental, unlocked, selected.contains(fundamental),
+                    Config.UNLOCK_COST_LEVELS.get(), x, y, CARD_WIDTH, CARD_HEIGHT,
+                    () -> onClick(fundamental)));
         }
 
-        int abilitiesY = this.topPos + PANEL_HEIGHT - 66;
+        int craftCost = craftCost();
+        addRenderableWidget(new com.vibe.abilitycraft.client.ui.SimpleButton(
+                UiRender.styled(Component.translatable("screen.abilitycraft.craft_button", craftCost)),
+                this.leftPos + 6, this.topPos + 168, 70, 16, true, this::craft));
+
         List<String> abilities = ClientProgress.getAbilities();
-        for (int i = 0; i < Math.min(abilities.size(), 2); i++) {
+        for (int i = 0; i < Math.min(abilities.size(), 3); i++) {
             String combo = abilities.get(i);
-            String name = AbilityResolver.resolve(combo)
-                    .map(ability -> AbilityNames.displayName(ability).getString())
-                    .orElse(combo);
-            boolean equipped = combo.equals(ClientProgress.getEquipped());
-            int x = this.leftPos + 4 + i * (BUTTON_WIDTH + 4);
-            addRenderableWidget(Button.builder(Component.literal((equipped ? "> " : "") + name), b -> equip(combo))
-                    .bounds(x, abilitiesY, BUTTON_WIDTH, 20).build());
+            AbilityDefinition ability = AbilityResolver.resolve(combo).orElse(null);
+            if (ability == null) {
+                continue;
+            }
+            int x = this.leftPos + 6 + i * (CARD_WIDTH + CARD_GAP);
+            addRenderableWidget(new AbilityCard(ability, combo.equals(ClientProgress.getEquipped()),
+                    x, this.topPos + 198, CARD_WIDTH, CARD_HEIGHT, () -> equip(combo)));
         }
 
-        addRenderableWidget(Button.builder(Component.translatable("screen.abilitycraft.craft_button"),
-                        button -> craft()).bounds(this.leftPos + 4, this.topPos + PANEL_HEIGHT - 24, 70, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"),
-                        button -> onClose()).bounds(this.leftPos + PANEL_WIDTH - 54, this.topPos + PANEL_HEIGHT - 24, 50, 20).build());
+        addRenderableWidget(new com.vibe.abilitycraft.client.ui.SimpleButton(
+                UiRender.styled(Component.translatable("gui.done")),
+                this.leftPos + PANEL_WIDTH - 50, this.topPos + 230, 44, 14, false, this::onClose));
     }
 
     @Override
     public void tick() {
-        if (!lastAbilities.equals(ClientProgress.getAbilities()) || lastPoints != ClientProgress.getPoints()) {
+        if (!lastAbilities.equals(ClientProgress.getAbilities())
+                || lastUnlockedCount != ClientProgress.getUnlocked().size()) {
             this.rebuildWidgets();
         }
     }
 
-    private MutableComponent fundamentalLabel(Fundamental fundamental) {
-        MutableComponent label = AbilityNames.fundamental(fundamental);
-        Style style = Style.EMPTY.withColor(TextColor.fromRgb(fundamental.color()));
-        if (!ClientProgress.getUnlocked().contains(fundamental.id())) {
-            style = style.withStrikethrough(true);
+    private int craftCost() {
+        if (selected.isEmpty()) {
+            return 0;
         }
-        return label.withStyle(style);
+        return AbilityResolver.resolve(new ArrayList<>(selected)).xpCost();
     }
 
     private void onClick(Fundamental fundamental) {
@@ -100,6 +107,7 @@ public class AbilityCraftScreen extends Screen {
         } else if (selected.size() < 3) {
             selected.add(fundamental);
         }
+        this.rebuildWidgets();
     }
 
     private void craft() {
@@ -118,12 +126,23 @@ public class AbilityCraftScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        graphics.fill(this.leftPos, this.topPos, this.leftPos + PANEL_WIDTH, this.topPos + PANEL_HEIGHT, 0xC0101018);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, this.topPos + 10, 0xFFFFFF);
+        var font = Minecraft.getInstance().font;
 
-        graphics.drawString(this.font,
-                Component.translatable("screen.abilitycraft.points", ClientProgress.getPoints()),
-                this.leftPos + 4, this.topPos + 24, 0xFFD75E);
+        UiRender.panel(graphics, this.leftPos, this.topPos, PANEL_WIDTH, 250);
+
+        Component title = UiRender.styled(Component.translatable("screen.abilitycraft.craft"));
+        graphics.drawString(font, title, this.leftPos + 8, this.topPos + 9, UiRender.TEXT, false);
+
+        String pillText = Component.translatable("screen.abilitycraft.xp_pill",
+                Minecraft.getInstance().player != null ? Minecraft.getInstance().player.experienceLevel : 0).getString();
+        int pillWidth = Math.max(48, font.width(pillText) + 26);
+        int pillX = this.leftPos + PANEL_WIDTH - pillWidth - 8;
+        UiRender.pill(graphics, pillX, this.topPos + 6, pillWidth, 14);
+        graphics.blit(XP_ICON, pillX + 4, this.topPos + 7, 0, 0, 12, 12, 12, 12);
+        graphics.drawString(font, pillText, pillX + 18, this.topPos + 10, UiRender.GOLD, false);
+
+        graphics.drawString(font, UiRender.styled(Component.translatable("screen.abilitycraft.fundamentals")),
+                this.leftPos + 8, this.topPos + 25, UiRender.TEXT_DIM, false);
 
         StringBuilder selection = new StringBuilder();
         for (int i = 0; i < 3; i++) {
@@ -131,22 +150,20 @@ public class AbilityCraftScreen extends Screen {
                 selection.append(" + ");
             }
             if (i < selected.size()) {
-                selection.append(this.font.plainSubstrByWidth(AbilityNames.fundamental(selected.get(i)).getString(), 70));
+                selection.append(font.plainSubstrByWidth(AbilityNames.fundamental(selected.get(i)).getString(), 44));
             } else {
-                selection.append("___");
+                selection.append("—");
             }
         }
-        graphics.drawString(this.font, Component.literal(selection.toString()),
-                this.leftPos + 84, this.topPos + PANEL_HEIGHT - 19, 0xE0E0E0);
+        graphics.drawString(font, UiRender.styled(Component.literal(selection.toString())),
+                this.leftPos + 84, this.topPos + 172, UiRender.TEXT_DIM, false);
 
-        int abilitiesY = this.topPos + PANEL_HEIGHT - 66;
-        graphics.drawString(this.font, Component.translatable("screen.abilitycraft.abilities"),
-                this.leftPos + 4, abilitiesY - 12, 0xA0A0A0);
+        graphics.drawString(font, UiRender.styled(Component.translatable("screen.abilitycraft.abilities")),
+                this.leftPos + 8, this.topPos + 190, UiRender.TEXT_DIM, false);
         List<String> abilities = ClientProgress.getAbilities();
-        if (abilities.size() > 2) {
-            graphics.drawString(this.font,
-                    Component.translatable("screen.abilitycraft.more", abilities.size() - 2),
-                    this.leftPos + 4 + 2 * (BUTTON_WIDTH + 4), abilitiesY + 6, 0xA0A0A0);
+        if (abilities.isEmpty()) {
+            graphics.drawString(font, UiRender.styled(Component.translatable("screen.abilitycraft.empty")),
+                    this.leftPos + 8, this.topPos + 204, UiRender.TEXT_DIM, false);
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -156,4 +173,7 @@ public class AbilityCraftScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    private static final ResourceLocation XP_ICON =
+            new ResourceLocation(AbilityCraft.MOD_ID, "textures/gui/icons/xp.png");
 }

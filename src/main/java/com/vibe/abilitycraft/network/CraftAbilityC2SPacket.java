@@ -1,12 +1,10 @@
 package com.vibe.abilitycraft.network;
 
-import com.vibe.abilitycraft.Config;
-import com.vibe.abilitycraft.PlayerProgress;
 import com.vibe.abilitycraft.ability.AbilityDefinition;
-import com.vibe.abilitycraft.ability.AbilityExecutor;
 import com.vibe.abilitycraft.ability.AbilityNames;
 import com.vibe.abilitycraft.ability.AbilityResolver;
 import com.vibe.abilitycraft.ability.Fundamental;
+import com.vibe.abilitycraft.PlayerProgress;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,12 +53,13 @@ public record CraftAbilityC2SPacket(List<String> fundamentalIds) {
                 }
             }
             AbilityDefinition ability = AbilityResolver.resolve(fundamentals);
-            if (progress.getPoints() < ability.pointCost()) {
-                player.displayClientMessage(Component.translatable("message.abilitycraft.no_points",
-                        ability.pointCost()), true);
+            int cost = ability.xpCost();
+            if (player.experienceLevel < cost) {
+                player.displayClientMessage(Component.translatable("message.abilitycraft.no_levels",
+                        cost), true);
                 return;
             }
-            progress.setPoints(progress.getPoints() - ability.pointCost());
+            player.giveExperienceLevels(-cost);
             progress.addAbility(ability.comboId());
             progress.setEquipped(ability.comboId());
             progress.save(player);

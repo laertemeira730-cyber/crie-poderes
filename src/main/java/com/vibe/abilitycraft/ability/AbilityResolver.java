@@ -55,7 +55,7 @@ public final class AbilityResolver {
         float projectileSpeed = primary.projectileSpeed() + 0.15F * extras;
 
         int cooldown = Math.round(Config.BASE_COOLDOWN_TICKS.get() * (float) cooldownScale) + 20 * extras;
-        int cost = Config.CRAFT_BASE_COST.get() + Config.CRAFT_EXTRA_COST.get() * extras;
+        int cost = Config.CRAFT_BASE_COST_LEVELS.get() + Config.CRAFT_EXTRA_COST_LEVELS.get() * extras;
 
         return new AbilityDefinition(comboId(fundamentals), List.copyOf(fundamentals), primary.form(),
                 damage, radius, knockback, projectileSpeed, 120 + 40 * extras, cooldown, cost, primary.color());
