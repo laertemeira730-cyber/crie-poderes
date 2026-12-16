@@ -15,6 +15,9 @@ public final class AbilityNames {
     }
 
     public static MutableComponent displayName(AbilityDefinition ability) {
+        if (ability.displayName() != null) {
+            return Component.literal(ability.displayName());
+        }
         List<Fundamental> fundamentals = ability.fundamentals();
         return switch (fundamentals.size()) {
             case 1 -> Component.translatable("ability.abilitycraft.name1", fundamental(fundamentals.get(0)));

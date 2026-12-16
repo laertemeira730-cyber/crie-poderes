@@ -2,26 +2,24 @@ package com.vibe.abilitycraft.ability;
 
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Optional;
 
 public enum Fundamental {
-    HEAT("heat", 0xFF6A00, AbilityForm.PROJECTILE, 6.0F, 1.2F, 0.0F, 1.0F, List.of(), List.of()),
-    LIGHTNING("lightning", 0xFFE95C, AbilityForm.PROJECTILE, 7.0F, 1.5F, 0.0F, 1.2F, List.of(), List.of()),
-    FROST("frost", 0x9BD7FF, AbilityForm.PROJECTILE, 5.0F, 1.1F, 0.0F, 1.0F, List.of(), List.of(MobEffects.MOVEMENT_SLOWDOWN)),
-    SOUND("sound", 0x36C2CE, AbilityForm.PROJECTILE, 5.0F, 1.3F, 1.5F, 1.0F, List.of(), List.of()),
-    WIND("wind", 0xC8F0FF, AbilityForm.DASH, 3.0F, 1.0F, 1.0F, 0.8F, List.of(MobEffects.MOVEMENT_SPEED), List.of()),
-    TIME("time", 0xC9A227, AbilityForm.AURA, 0.0F, 1.0F, 0.0F, 0.6F, List.of(MobEffects.MOVEMENT_SPEED, MobEffects.DIG_SPEED), List.of()),
-    SHADOW("shadow", 0x3A2A55, AbilityForm.BURST, 8.0F, 1.0F, 0.0F, 1.1F, List.of(), List.of(MobEffects.WITHER)),
-    VOID("void", 0x1B0B2A, AbilityForm.BURST, 6.0F, 1.0F, 0.0F, 1.0F, List.of(), List.of(MobEffects.LEVITATION)),
-    BLOOD("blood", 0xB0182A, AbilityForm.BURST, 7.0F, 1.0F, 0.0F, 1.0F, List.of(), List.of()),
-    STONE("stone", 0x8A8A8A, AbilityForm.BURST, 8.0F, 1.0F, 0.5F, 1.3F, List.of(MobEffects.DAMAGE_RESISTANCE), List.of(MobEffects.WEAKNESS)),
-    LIGHT("light", 0xFFF1A8, AbilityForm.AURA, 2.0F, 1.0F, 0.0F, 0.7F, List.of(MobEffects.REGENERATION, MobEffects.GLOWING), List.of()),
-    NATURE("nature", 0x54C24A, AbilityForm.AURA, 2.0F, 1.0F, 0.0F, 0.8F, List.of(MobEffects.REGENERATION, MobEffects.JUMP), List.of(MobEffects.POISON)),
-    GRAVITY("gravity", 0x6B4FA0, AbilityForm.BURST, 4.0F, 1.0F, 2.0F, 1.0F, List.of(MobEffects.SLOW_FALLING), List.of());
+    STRIKE("strike", 0xE8ECFF, AbilityForm.PROJECTILE, 6.0F, 1.2F, 0.5F, 1.0F, 1, List.of(), List.of()),
+    PUSH("push", 0xFF5A5A, AbilityForm.BURST, 4.0F, 1.0F, 2.0F, 0.9F, 1, List.of(), List.of()),
+    WIND("wind", 0x54C24A, AbilityForm.DASH, 3.0F, 1.0F, 1.0F, 0.7F, 2, List.of(MobEffects.MOVEMENT_SPEED), List.of()),
+    HEAT("heat", 0xFF6A00, AbilityForm.PROJECTILE, 6.0F, 1.2F, 0.0F, 1.0F, 2, List.of(), List.of()),
+    PULL("pull", 0xB06AE0, AbilityForm.PROJECTILE, 4.0F, 1.0F, 0.0F, 0.9F, 3, List.of(), List.of()),
+    TIME("time", 0xC9A227, AbilityForm.AURA, 2.0F, 1.0F, 0.0F, 0.8F, 4, List.of(MobEffects.MOVEMENT_SPEED, MobEffects.DIG_SPEED), List.of()),
+    COLD("cold", 0x9BD7FF, AbilityForm.PROJECTILE, 5.0F, 1.1F, 0.0F, 1.0F, 5, List.of(), List.of(MobEffects.MOVEMENT_SLOWDOWN)),
+    CHARGE("charge", 0xFFE95C, AbilityForm.PROJECTILE, 6.0F, 1.5F, 0.0F, 1.0F, 7, List.of(), List.of()),
+    MASS("mass", 0x8A8A8A, AbilityForm.BURST, 7.0F, 1.0F, 0.5F, 1.2F, 9, List.of(MobEffects.DAMAGE_RESISTANCE), List.of(MobEffects.WEAKNESS)),
+    SELF("self", 0x66E0A0, AbilityForm.AURA, 2.0F, 1.0F, 0.0F, 0.8F, 12, List.of(MobEffects.REGENERATION), List.of()),
+    ZONE("zone", 0xE05ABE, AbilityForm.BURST, 4.0F, 1.0F, 0.5F, 1.0F, 15, List.of(), List.of(MobEffects.MOVEMENT_SLOWDOWN)),
+    SPACE("space", 0x7A6AFF, AbilityForm.DASH, 4.0F, 1.0F, 0.5F, 0.9F, 19, List.of(MobEffects.SLOW_FALLING), List.of()),
+    SHADOW("shadow", 0x6A4A9A, AbilityForm.PROJECTILE, 7.0F, 1.3F, 0.0F, 1.1F, 24, List.of(), List.of(MobEffects.WITHER));
 
     private final String id;
     private final int color;
@@ -30,11 +28,13 @@ public enum Fundamental {
     private final float projectileSpeed;
     private final float knockback;
     private final float cooldownScale;
+    private final int xpCost;
     private final List<MobEffect> selfEffects;
     private final List<MobEffect> enemyEffects;
 
     Fundamental(String id, int color, AbilityForm form, float damage, float projectileSpeed,
-                float knockback, float cooldownScale, List<MobEffect> selfEffects, List<MobEffect> enemyEffects) {
+                float knockback, float cooldownScale, int xpCost,
+                List<MobEffect> selfEffects, List<MobEffect> enemyEffects) {
         this.id = id;
         this.color = color;
         this.form = form;
@@ -42,6 +42,7 @@ public enum Fundamental {
         this.projectileSpeed = projectileSpeed;
         this.knockback = knockback;
         this.cooldownScale = cooldownScale;
+        this.xpCost = xpCost;
         this.selfEffects = selfEffects;
         this.enemyEffects = enemyEffects;
     }
@@ -72,6 +73,10 @@ public enum Fundamental {
 
     public float cooldownScale() {
         return cooldownScale;
+    }
+
+    public int xpCost() {
+        return xpCost;
     }
 
     public List<MobEffect> selfEffects() {
