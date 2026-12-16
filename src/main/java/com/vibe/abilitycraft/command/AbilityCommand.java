@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.vibe.abilitycraft.PlayerProgress;
 import com.vibe.abilitycraft.ability.AbilityNames;
+import com.vibe.abilitycraft.ability.AbilityResolver;
 import com.vibe.abilitycraft.ability.Fundamental;
 import com.vibe.abilitycraft.network.ModNetwork;
 import net.minecraft.commands.CommandSourceStack;
@@ -22,32 +23,15 @@ public final class AbilityCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(literal("abilitycraft")
                 .requires(source -> source.hasPermission(2))
-                .then(literal("points")
+                .then(literal("xp")
                         .then(argument("player", EntityArgument.player())
-                                .then(argument("amount", IntegerArgumentType.integer(0))
+                                .then(argument("levels", IntegerArgumentType.integer(1))
                                         .executes(context -> {
                                             ServerPlayer player = EntityArgument.getPlayer(context, "player");
-                                            int amount = IntegerArgumentType.getInteger(context, "amount");
-                                            PlayerProgress progress = PlayerProgress.load(player);
-                                            progress.setPoints(amount);
-                                            progress.save(player);
-                                            ModNetwork.syncTo(player);
+                                            int levels = IntegerArgumentType.getInteger(context, "levels");
+                                            player.giveExperienceLevels(levels);
                                             context.getSource().sendSuccess(() -> Component.translatable(
-                                                    "command.abilitycraft.points_set", player.getName(), amount), true);
-                                            return 1;
-                                        }))))
-                .then(literal("givepoints")
-                        .then(argument("player", EntityArgument.player())
-                                .then(argument("amount", IntegerArgumentType.integer(1))
-                                        .executes(context -> {
-                                            ServerPlayer player = EntityArgument.getPlayer(context, "player");
-                                            int amount = IntegerArgumentType.getInteger(context, "amount");
-                                            PlayerProgress progress = PlayerProgress.load(player);
-                                            progress.addPoints(amount);
-                                            progress.save(player);
-                                            ModNetwork.syncTo(player);
-                                            context.getSource().sendSuccess(() -> Component.translatable(
-                                                    "command.abilitycraft.points_added", amount, player.getName()), true);
+                                                    "command.abilitycraft.xp_given", levels, player.getName()), true);
                                             return 1;
                                         }))))
                 .then(literal("unlockall")
@@ -81,7 +65,7 @@ public final class AbilityCommand {
                                     ServerPlayer player = EntityArgument.getPlayer(context, "player");
                                     PlayerProgress progress = PlayerProgress.load(player);
                                     context.getSource().sendSuccess(() -> Component.translatable(
-                                            "command.abilitycraft.info", player.getName(), progress.getPoints(),
+                                            "command.abilitycraft.info", player.getName(), player.experienceLevel,
                                             progress.getUnlocked().size(), Fundamental.values().length), false);
                                     progress.getAbilities().forEach(combo -> sendAbility(combo, context.getSource()));
                                     return 1;
@@ -89,7 +73,7 @@ public final class AbilityCommand {
     }
 
     private static void sendAbility(String combo, CommandSourceStack source) {
-        com.vibe.abilitycraft.ability.AbilityResolver.resolve(combo).ifPresent(ability ->
+        AbilityResolver.resolve(combo).ifPresent(ability ->
                 source.sendSuccess(() -> Component.literal("- ").append(AbilityNames.displayName(ability)), false));
     }
 }

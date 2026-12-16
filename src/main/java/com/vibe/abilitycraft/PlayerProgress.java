@@ -15,29 +15,15 @@ import java.util.Map;
 public class PlayerProgress {
 
     private static final String KEY = "AbilityCraft";
-    private static final String KEY_POINTS = "Points";
     private static final String KEY_UNLOCKED = "Unlocked";
     private static final String KEY_ABILITIES = "Abilities";
     private static final String KEY_EQUIPPED = "Equipped";
     private static final String KEY_COOLDOWNS = "Cooldowns";
 
-    private int points;
     private final List<String> unlocked = new ArrayList<>();
     private final List<String> abilities = new ArrayList<>();
     private String equipped = "";
     private final Map<String, Long> cooldowns = new LinkedHashMap<>();
-
-    public int getPoints() {
-        return points;
-    }
-
-    public void setPoints(int value) {
-        points = Math.max(0, value);
-    }
-
-    public void addPoints(int amount) {
-        setPoints(points + amount);
-    }
 
     public List<String> getUnlocked() {
         return unlocked;
@@ -85,7 +71,6 @@ public class PlayerProgress {
         CompoundTag data = player.getPersistentData();
         CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
         CompoundTag tag = new CompoundTag();
-        tag.putInt(KEY_POINTS, points);
         ListTag unlockedTag = new ListTag();
         unlocked.forEach(id -> unlockedTag.add(StringTag.valueOf(id)));
         tag.put(KEY_UNLOCKED, unlockedTag);
@@ -104,7 +89,6 @@ public class PlayerProgress {
         PlayerProgress progress = new PlayerProgress();
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         CompoundTag tag = persisted.getCompound(KEY);
-        progress.points = tag.getInt(KEY_POINTS);
         ListTag unlockedTag = tag.getList(KEY_UNLOCKED, Tag.TAG_STRING);
         for (int i = 0; i < unlockedTag.size(); i++) {
             progress.unlocked.add(unlockedTag.getString(i));

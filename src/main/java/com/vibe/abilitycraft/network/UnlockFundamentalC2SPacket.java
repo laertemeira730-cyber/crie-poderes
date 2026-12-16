@@ -30,15 +30,15 @@ public record UnlockFundamentalC2SPacket(String fundamentalId) {
             }
             Fundamental.byId(packet.fundamentalId).ifPresent(fundamental -> {
                 PlayerProgress progress = PlayerProgress.load(player);
-                int cost = Config.UNLOCK_COST.get();
+                int cost = Config.UNLOCK_COST_LEVELS.get();
                 if (progress.isUnlocked(fundamental)) {
                     return;
                 }
-                if (progress.getPoints() < cost) {
-                    player.displayClientMessage(Component.translatable("message.abilitycraft.no_points", cost), true);
+                if (player.experienceLevel < cost) {
+                    player.displayClientMessage(Component.translatable("message.abilitycraft.no_levels", cost), true);
                     return;
                 }
-                progress.setPoints(progress.getPoints() - cost);
+                player.giveExperienceLevels(-cost);
                 progress.unlock(fundamental);
                 progress.save(player);
                 player.displayClientMessage(Component.translatable("message.abilitycraft.unlocked",

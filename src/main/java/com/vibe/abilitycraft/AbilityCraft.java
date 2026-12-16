@@ -3,7 +3,7 @@ package com.vibe.abilitycraft;
 import com.mojang.logging.LogUtils;
 import com.vibe.abilitycraft.ability.AbilityProjectile;
 import com.vibe.abilitycraft.command.AbilityCommand;
-import com.vibe.abilitycraft.event.HitPointsHandler;
+import com.vibe.abilitycraft.event.ProgressEvents;
 import com.vibe.abilitycraft.network.ModNetwork;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -58,6 +58,6 @@ public class AbilityCraft {
 
     @SubscribeEvent
     public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        HitPointsHandler.onLogin(event);
+        ProgressEvents.onLogin(event);
     }
 }

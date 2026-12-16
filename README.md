@@ -6,10 +6,10 @@ Misture **fundamentos** para criar suas próprias habilidades, ganhe **pontos** 
 
 ## Como jogar (MVP)
 
-1. **Ganhe pontos**: cada golpe que você acerta em outra entidade gera pontos (`pointsPerHit` no config).
+1. **Ganhe XP**: a moeda do mod é o **XP vanilla** (níveis de experiência) — minere, mate mobs e encante como sempre.
 2. **Abra o menu**: pressione `K` para abrir o menu de Criação de Habilidades.
-3. **Desbloqueie fundamentos**: clique em um fundamental bloqueado (riscado) para gastar pontos e desbloqueá-lo.
-4. **Crie a habilidade**: selecione de 1 a 3 fundamentos e clique em **Criar**. A ordem importa: o primeiro fundamental define a *forma* da habilidade (projétil, explosão, dash ou aura) e os demais adicionam dano, efeitos e área.
+3. **Desbloqueie fundamentos**: clique em um fundamental bloqueado para gastar níveis de XP e desbloqueá-lo.
+4. **Crie a habilidade**: selecione de 1 a 3 fundamentos e clique em **CRIAR**. A ordem importa: o primeiro fundamental define a *forma* da habilidade (projétil, explosão, dash ou aura) e os demais adicionam dano, efeitos e área.
 5. **Use a habilidade**: a habilidade criada já sai equipada. Pressione `R` para usá-la (respeitando a recarga).
 
 ### Fundamentos (13)
@@ -30,12 +30,15 @@ Misture **fundamentos** para criar suas próprias habilidades, ganhe **pontos** 
 | Natureza | Aura | Regeneração + Salto, Veneno no alvo |
 | Gravidade | Explosão | lançamento forte, Queda Lenta própria |
 
-Cada fundamental tem custo de criação e recarga próprios, somados na habilidade final (configurável).
+Cada fundamental tem custo (níveis de XP) e recarga próprios, somados na habilidade final (configurável).
+
+## Interface
+
+O menu segue um visual moderno inspirado em UIs de Roblox: painel escuro arredondado, cards com ícone colorido por fundamental, botões verdes de desbloqueio/craft e uma pílula dourada com seu nível de XP. Fonte arredondada (Nunito) embutida.
 
 ### Comandos (op)
 
-- `/abilitycraft points <player> <amount>` — define os pontos de um jogador
-- `/abilitycraft givepoints <player> <amount>` — adiciona pontos
+- `/abilitycraft xp <player> <levels>` — dá níveis de XP a um jogador
 - `/abilitycraft unlockall <player>` — desbloqueia todos os fundamentos
 - `/abilitycraft info <player>` — mostra progresso e habilidades
 - `/abilitycraft reset <player>` — reseta o progresso
@@ -44,7 +47,6 @@ Cada fundamental tem custo de criação e recarga próprios, somados na habilida
 
 - [ ] Sistema de Clãs: criar/entrar/sair, convites, kick, tag no nametag (inspirado no sistema de clãs do jogo original)
 - [ ] Arena & Ranking: criação de arena, contagem de hits e leaderboard
-- [ ] Energia & Cooldowns: barra de energia no HUD
 - [ ] Mais fundamentos e formas de habilidade (grappling, chains, ultimates)
 
 ## Desenvolvimento

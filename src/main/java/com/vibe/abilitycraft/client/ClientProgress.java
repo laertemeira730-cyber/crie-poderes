@@ -5,7 +5,6 @@ import java.util.List;
 
 public final class ClientProgress {
 
-    private static int points;
     private static final List<String> UNLOCKED = new ArrayList<>();
     private static final List<String> ABILITIES = new ArrayList<>();
     private static String equipped = "";
@@ -15,7 +14,6 @@ public final class ClientProgress {
     }
 
     public static void update(com.vibe.abilitycraft.network.SyncProgressS2CPacket packet) {
-        points = packet.points();
         UNLOCKED.clear();
         if (!packet.unlocked().isEmpty()) {
             UNLOCKED.addAll(List.of(packet.unlocked().split(",")));
@@ -26,10 +24,6 @@ public final class ClientProgress {
         }
         equipped = packet.equipped();
         cooldownRemaining = packet.cooldownEnd();
-    }
-
-    public static int getPoints() {
-        return points;
     }
 
     public static List<String> getUnlocked() {
