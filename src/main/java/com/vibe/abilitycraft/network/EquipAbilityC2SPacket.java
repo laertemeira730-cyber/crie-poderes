@@ -20,7 +20,7 @@ public record EquipAbilityC2SPacket(String comboId, int slot) {
 
     public static void handle(EquipAbilityC2SPacket packet, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
-        ctx.enqueueWork(() -> {
+        ModNetwork.handle(ctx, "equip", () -> {
             ServerPlayer player = ctx.getSender();
             if (player == null || packet.slot() < 0 || packet.slot() >= PlayerProgress.SLOTS) {
                 return;

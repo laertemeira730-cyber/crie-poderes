@@ -1,6 +1,8 @@
 package com.vibe.abilitycraft.network;
 
 import com.vibe.abilitycraft.AbilityCraft;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkRegistry;
@@ -43,6 +45,21 @@ public final class ModNetwork {
 
     public static void syncTo(ServerPlayer player) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), SyncProgressS2CPacket.of(player));
+    }
+
+    public static void handle(NetworkEvent.Context context, String action, Runnable body) {
+        context.enqueueWork(() -> {
+            try {
+                body.run();
+            } catch (Exception e) {
+                AbilityCraft.LOGGER.error("Ability Craft {} failed", action, e);
+                ServerPlayer player = context.getSender();
+                if (player != null) {
+                    player.displayClientMessage(Component.literal("Ability Craft error: " + e)
+                            .withStyle(ChatFormatting.RED), false);
+                }
+            }
+        });
     }
 
     public static void ensureHandled(NetworkEvent.Context context) {
