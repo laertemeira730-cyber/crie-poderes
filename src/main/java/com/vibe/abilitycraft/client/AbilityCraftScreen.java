@@ -56,7 +56,7 @@ public class AbilityCraftScreen extends Screen {
             Fundamental fundamental = fundamentals[i];
             boolean unlocked = ClientProgress.getUnlocked().contains(fundamental.id());
             addRenderableWidget(new FundamentalCard(fundamental, unlocked, selected.contains(fundamental),
-                    Config.UNLOCK_COST_LEVELS.get(), x, y, CARD_WIDTH, CARD_HEIGHT,
+                    fundamental.xpCost(), x, y, CARD_WIDTH, CARD_HEIGHT,
                     () -> onClick(fundamental)));
         }
 

@@ -5,9 +5,6 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public class Config {
     private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
-    public static final ForgeConfigSpec.IntValue UNLOCK_COST_LEVELS = BUILDER
-            .comment("XP levels spent to unlock a fundamental")
-            .defineInRange("unlockCostLevels", 5, 0, 1000);
     public static final ForgeConfigSpec.IntValue CRAFT_BASE_COST_LEVELS = BUILDER
             .comment("XP levels spent to craft an ability with a single fundamental")
             .defineInRange("craftBaseCostLevels", 3, 0, 1000);

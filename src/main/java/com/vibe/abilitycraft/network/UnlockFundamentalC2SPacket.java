@@ -30,7 +30,7 @@ public record UnlockFundamentalC2SPacket(String fundamentalId) {
             }
             Fundamental.byId(packet.fundamentalId).ifPresent(fundamental -> {
                 PlayerProgress progress = PlayerProgress.load(player);
-                int cost = Config.UNLOCK_COST_LEVELS.get();
+                int cost = fundamental.xpCost();
                 if (progress.isUnlocked(fundamental)) {
                     return;
                 }

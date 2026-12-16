@@ -15,16 +15,16 @@ public class FundamentalCard extends AbstractButton {
     private final Fundamental fundamental;
     private final boolean unlocked;
     private final boolean selected;
-    private final int xpLevels;
+    private final int xpCost;
     private final Runnable onPressAction;
 
     public FundamentalCard(Fundamental fundamental, boolean unlocked, boolean selected,
-                           int xpLevels, int x, int y, int width, int height, Runnable onPressAction) {
+                           int xpCost, int x, int y, int width, int height, Runnable onPressAction) {
         super(x, y, width, height, Component.empty());
         this.fundamental = fundamental;
         this.unlocked = unlocked;
         this.selected = selected;
-        this.xpLevels = xpLevels;
+        this.xpCost = xpCost;
         this.onPressAction = onPressAction;
     }
 
@@ -49,7 +49,7 @@ public class FundamentalCard extends AbstractButton {
         int rightX = getX() + width - 4;
         if (!unlocked) {
             graphics.blit(UiRender.fundamentalIcon("lock"), rightX - 22, getY() + 4, 8, 8, 0, 0, 16, 16, 16, 16);
-            Component cost = UiRender.styled(Component.translatable("screen.abilitycraft.levels_short", xpLevels));
+            Component cost = UiRender.styled(Component.translatable("screen.abilitycraft.levels_short", this.xpCost));
             graphics.drawString(font, cost, rightX - font.width(cost), getY() + 4, UiRender.GOLD, false);
         } else if (selected) {
             Component chosen = UiRender.styled(Component.translatable("screen.abilitycraft.selected"));
