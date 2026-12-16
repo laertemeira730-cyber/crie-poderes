@@ -1,6 +1,7 @@
 package com.vibe.abilitycraft.ability;
 
 import com.vibe.abilitycraft.AbilityCraft;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -62,8 +63,10 @@ public class AbilityProjectile extends ThrowableProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (this.level() instanceof ServerLevel level && this.ability != null) {
-            level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY(), this.getZ(),
-                    30, 0.4, 0.4, 0.4, 0.05);
+            Vec3 center = this.position();
+            AbilityFx.impactBurst(level, center, this.ability);
+            AbilityFx.ring(level, center, this.ability.radius() * 0.5, AbilityFx.dust(this.ability, 1.1F));
+            AbilityExecutor.spawnImpactBlocks(level, center, this.ability);
             damageAround();
         }
         this.discard();
@@ -124,9 +127,9 @@ public class AbilityProjectile extends ThrowableProjectile {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide && this.ability != null) {
             Vec3 delta = this.getDeltaMovement();
-            this.level().addParticle(ParticleTypes.FLAME,
+            this.level().addParticle(new DustParticleOptions(AbilityFx.rgb(getColor()), 1.0F),
                     this.getX() - delta.x * 0.25, this.getY() - delta.y * 0.25, this.getZ() - delta.z * 0.25,
                     0.0, 0.0, 0.0);
         }
