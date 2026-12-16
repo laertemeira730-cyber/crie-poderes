@@ -10,7 +10,8 @@ Misture **fundamentos** para criar suas próprias habilidades, ganhe **pontos** 
 2. **Abra o menu**: pressione `K` para abrir o menu de Criação de Habilidades.
 3. **Desbloqueie fundamentos**: clique em um fundamental bloqueado para gastar níveis de XP e desbloqueá-lo.
 4. **Crie a habilidade**: selecione de 1 a 3 fundamentos e clique em **CRIAR**. A ordem importa: o primeiro fundamental define a *forma* da habilidade (projétil, explosão, dash ou aura) e os demais adicionam dano, efeitos e área.
-5. **Use a habilidade**: a habilidade criada já sai equipada. Pressione `R` para usá-la (respeitando a recarga).
+5. **Equipe nos slots**: ao lado da barra de inventário aparecem **3 slots** com os ícones dos poderes equipados. No menu, cada habilidade tem os botões `1` `2` `3` para escolher o slot.
+6. **Use as habilidades**: as teclas padrão são **Numpad 1, 2 e 3** (configuráveis em Opções > Controles), uma por slot, com recarga visual no próprio slot.
 
 ### Fundamentos (13)
 

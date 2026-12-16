@@ -73,8 +73,17 @@ public class AbilityCraftScreen extends Screen {
                 continue;
             }
             int x = this.leftPos + 6 + i * (CARD_WIDTH + CARD_GAP);
-            addRenderableWidget(new AbilityCard(ability, combo.equals(ClientProgress.getEquipped()),
-                    x, this.topPos + 198, CARD_WIDTH, CARD_HEIGHT, () -> equip(combo)));
+            int cardY = this.topPos + 198;
+            for (int slot = 0; slot < ClientProgress.SLOTS; slot++) {
+                int slotIndex = slot;
+                addRenderableWidget(new com.vibe.abilitycraft.client.ui.SimpleButton(
+                        UiRender.styled(Component.literal(String.valueOf(slot + 1))),
+                        x + CARD_WIDTH - 14 - slot * 13, cardY + CARD_HEIGHT - 14, 12, 12, false,
+                        () -> equip(combo, slotIndex)));
+            }
+            addRenderableWidget(new AbilityCard(ability, isEquipped(combo),
+                    x, cardY, CARD_WIDTH, CARD_HEIGHT, () -> {
+            }));
         }
 
         addRenderableWidget(new com.vibe.abilitycraft.client.ui.SimpleButton(
@@ -119,8 +128,17 @@ public class AbilityCraftScreen extends Screen {
         selected.clear();
     }
 
-    private void equip(String comboId) {
-        ModNetwork.CHANNEL.sendToServer(new EquipAbilityC2SPacket(comboId));
+    private void equip(String comboId, int slot) {
+        ModNetwork.CHANNEL.sendToServer(new EquipAbilityC2SPacket(comboId, slot));
+    }
+
+    private boolean isEquipped(String comboId) {
+        for (int i = 0; i < ClientProgress.SLOTS; i++) {
+            if (ClientProgress.getEquippedSlot(i).equals(comboId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -17,13 +17,21 @@ public class PlayerProgress {
     private static final String KEY = "AbilityCraft";
     private static final String KEY_UNLOCKED = "Unlocked";
     private static final String KEY_ABILITIES = "Abilities";
-    private static final String KEY_EQUIPPED = "Equipped";
+    private static final String KEY_EQUIPPED_SLOTS = "EquippedSlots";
+    private static final String KEY_EQUIPPED_LEGACY = "Equipped";
     private static final String KEY_COOLDOWNS = "Cooldowns";
+    public static final int SLOTS = 3;
 
     private final List<String> unlocked = new ArrayList<>();
     private final List<String> abilities = new ArrayList<>();
-    private String equipped = "";
+    private final String[] equippedSlots = new String[SLOTS];
     private final Map<String, Long> cooldowns = new LinkedHashMap<>();
+
+    public PlayerProgress() {
+        for (int i = 0; i < SLOTS; i++) {
+            equippedSlots[i] = "";
+        }
+    }
 
     public List<String> getUnlocked() {
         return unlocked;
@@ -51,12 +59,21 @@ public class PlayerProgress {
         }
     }
 
-    public String getEquipped() {
-        return equipped;
+    public String getEquippedSlot(int slot) {
+        return equippedSlots[slot];
     }
 
-    public void setEquipped(String comboId) {
-        equipped = comboId;
+    public void setEquippedSlot(int slot, String comboId) {
+        equippedSlots[slot] = comboId;
+    }
+
+    public int firstEmptySlot() {
+        for (int i = 0; i < SLOTS; i++) {
+            if (equippedSlots[i].isEmpty()) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public void putCooldown(String comboId, long expireGameTime) {
@@ -77,7 +94,11 @@ public class PlayerProgress {
         ListTag abilitiesTag = new ListTag();
         abilities.forEach(id -> abilitiesTag.add(StringTag.valueOf(id)));
         tag.put(KEY_ABILITIES, abilitiesTag);
-        tag.putString(KEY_EQUIPPED, equipped);
+        ListTag equippedTag = new ListTag();
+        for (String slot : equippedSlots) {
+            equippedTag.add(StringTag.valueOf(slot));
+        }
+        tag.put(KEY_EQUIPPED_SLOTS, equippedTag);
         CompoundTag cooldownTag = new CompoundTag();
         cooldowns.forEach((id, time) -> cooldownTag.putLong(id, time));
         tag.put(KEY_COOLDOWNS, cooldownTag);
@@ -97,7 +118,13 @@ public class PlayerProgress {
         for (int i = 0; i < abilitiesTag.size(); i++) {
             progress.abilities.add(abilitiesTag.getString(i));
         }
-        progress.equipped = tag.getString(KEY_EQUIPPED);
+        ListTag equippedTag = tag.getList(KEY_EQUIPPED_SLOTS, Tag.TAG_STRING);
+        for (int i = 0; i < Math.min(equippedTag.size(), SLOTS); i++) {
+            progress.equippedSlots[i] = equippedTag.getString(i);
+        }
+        if (equippedTag.isEmpty() && tag.contains(KEY_EQUIPPED_LEGACY)) {
+            progress.equippedSlots[0] = tag.getString(KEY_EQUIPPED_LEGACY);
+        }
         CompoundTag cooldownTag = tag.getCompound(KEY_COOLDOWNS);
         for (String id : cooldownTag.getAllKeys()) {
             progress.cooldowns.put(id, cooldownTag.getLong(id));
