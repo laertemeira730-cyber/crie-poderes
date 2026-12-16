@@ -2,6 +2,8 @@ package com.vibe.abilitycraft;
 
 import com.mojang.logging.LogUtils;
 import com.vibe.abilitycraft.ability.AbilityProjectile;
+import com.vibe.abilitycraft.ability.EffectBlockEntity;
+import com.vibe.abilitycraft.ability.ZoneEffectEntity;
 import com.vibe.abilitycraft.command.AbilityCommand;
 import com.vibe.abilitycraft.event.ProgressEvents;
 import com.vibe.abilitycraft.network.ModNetwork;
@@ -38,6 +40,22 @@ public class AbilityCraft {
                     .clientTrackingRange(6)
                     .updateInterval(2)
                     .build("ability_projectile"));
+
+    public static final RegistryObject<EntityType<EffectBlockEntity>> EFFECT_BLOCK =
+            ENTITY_TYPES.register("effect_block", () -> EntityType.Builder
+                    .<EffectBlockEntity>of(EffectBlockEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(4)
+                    .build("effect_block"));
+
+    public static final RegistryObject<EntityType<ZoneEffectEntity>> ZONE_EFFECT =
+            ENTITY_TYPES.register("zone_effect", () -> EntityType.Builder
+                    .<ZoneEffectEntity>of(ZoneEffectEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(4)
+                    .build("zone_effect"));
 
     public AbilityCraft() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
