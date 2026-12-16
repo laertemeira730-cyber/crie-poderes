@@ -24,7 +24,7 @@ public record UseAbilityC2SPacket(int slot) {
 
     public static void handle(UseAbilityC2SPacket packet, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
-        ctx.enqueueWork(() -> {
+        ModNetwork.handle(ctx, "use", () -> {
             ServerPlayer player = ctx.getSender();
             if (player == null || packet.slot() < 0 || packet.slot() >= PlayerProgress.SLOTS) {
                 return;

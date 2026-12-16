@@ -32,7 +32,7 @@ public record CraftAbilityC2SPacket(List<String> fundamentalIds) {
 
     public static void handle(CraftAbilityC2SPacket packet, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
-        ctx.enqueueWork(() -> {
+        ModNetwork.handle(ctx, "craft", () -> {
             ServerPlayer player = ctx.getSender();
             if (player == null || packet.fundamentalIds.isEmpty() || packet.fundamentalIds.size() > 3) {
                 return;

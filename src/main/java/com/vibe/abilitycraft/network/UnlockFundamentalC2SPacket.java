@@ -23,7 +23,7 @@ public record UnlockFundamentalC2SPacket(String fundamentalId) {
 
     public static void handle(UnlockFundamentalC2SPacket packet, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
-        ctx.enqueueWork(() -> {
+        ModNetwork.handle(ctx, "unlock", () -> {
             ServerPlayer player = ctx.getSender();
             if (player == null) {
                 return;
