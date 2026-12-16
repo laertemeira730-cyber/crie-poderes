@@ -1,7 +1,6 @@
 {
   "key.categories.abilitycraft": "Ability Craft",
   "key.abilitycraft.open_craft": "Abrir menu de criação",
-  "key.abilitycraft.use_ability": "Usar habilidade equipada",
   "fundamental.abilitycraft.heat": "Calor",
   "fundamental.abilitycraft.lightning": "Raio",
   "fundamental.abilitycraft.frost": "Gelo",
@@ -27,7 +26,7 @@
   "screen.abilitycraft.levels_short": "%s Nv",
   "screen.abilitycraft.selected": "SELECIONADO",
   "screen.abilitycraft.equipped": "EQUIPADA",
-  "screen.abilitycraft.tap_equip": "TOQUE P/ EQUIPAR",
+  "screen.abilitycraft.tap_equip": "ESCOLHA O SLOT:",
   "screen.abilitycraft.xp_pill": "%s Nv",
   "hud.abilitycraft.cooldown": "Recarga: %ss",
   "message.abilitycraft.used": "Usou %s!",
@@ -40,5 +39,8 @@
   "command.abilitycraft.xp_given": "Deu %s níveis de XP para %s",
   "command.abilitycraft.unlocked_all": "Todos os fundamentos desbloqueados para %s",
   "command.abilitycraft.reset": "Progresso do Ability Craft resetado para %s",
-  "command.abilitycraft.info": "%s: nível %s, %s/%s fundamentos desbloqueados. Habilidades:"
+  "command.abilitycraft.info": "%s: nível %s, %s/%s fundamentos desbloqueados. Habilidades:",
+  "key.abilitycraft.use_ability1": "Usar habilidade do slot 1",
+  "key.abilitycraft.use_ability2": "Usar habilidade do slot 2",
+  "key.abilitycraft.use_ability3": "Usar habilidade do slot 3"
 }

@@ -1,7 +1,6 @@
 {
   "key.categories.abilitycraft": "Ability Craft",
   "key.abilitycraft.open_craft": "Open Ability Craft Menu",
-  "key.abilitycraft.use_ability": "Use Equipped Ability",
   "fundamental.abilitycraft.heat": "Heat",
   "fundamental.abilitycraft.lightning": "Lightning",
   "fundamental.abilitycraft.frost": "Frost",
@@ -27,7 +26,7 @@
   "screen.abilitycraft.levels_short": "%s Nv",
   "screen.abilitycraft.selected": "SELECTED",
   "screen.abilitycraft.equipped": "EQUIPPED",
-  "screen.abilitycraft.tap_equip": "TAP TO EQUIP",
+  "screen.abilitycraft.tap_equip": "PICK A SLOT:",
   "screen.abilitycraft.xp_pill": "%s LVL",
   "hud.abilitycraft.cooldown": "Cooldown: %ss",
   "message.abilitycraft.used": "Used %s!",
@@ -40,5 +39,8 @@
   "command.abilitycraft.xp_given": "Gave %s XP levels to %s",
   "command.abilitycraft.unlocked_all": "Unlocked all fundamentals for %s",
   "command.abilitycraft.reset": "Reset Ability Craft progress for %s",
-  "command.abilitycraft.info": "%s: level %s, %s/%s fundamentals unlocked. Abilities:"
+  "command.abilitycraft.info": "%s: level %s, %s/%s fundamentals unlocked. Abilities:",
+  "key.abilitycraft.use_ability1": "Use ability slot 1",
+  "key.abilitycraft.use_ability2": "Use ability slot 2",
+  "key.abilitycraft.use_ability3": "Use ability slot 3"
 }

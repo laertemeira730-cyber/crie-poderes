@@ -61,7 +61,10 @@ public record CraftAbilityC2SPacket(List<String> fundamentalIds) {
             }
             player.giveExperienceLevels(-cost);
             progress.addAbility(ability.comboId());
-            progress.setEquipped(ability.comboId());
+            int slot = progress.firstEmptySlot();
+            if (slot >= 0) {
+                progress.setEquippedSlot(slot, ability.comboId());
+            }
             progress.save(player);
             player.displayClientMessage(Component.translatable("message.abilitycraft.crafted",
                     AbilityNames.displayName(ability)), false);
