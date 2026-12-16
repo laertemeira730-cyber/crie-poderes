@@ -31,24 +31,30 @@ public class AbilityCard extends AbstractButton {
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         UiRender.card(graphics, getX(), getY(), width, height, equipped);
         var font = Minecraft.getInstance().font;
-        Component name = UiRender.styled(AbilityNames.displayName(ability));
-        graphics.drawString(font, name, getX() + 6, getY() + 4, UiRender.TEXT, false);
 
-        StringBuilder forms = new StringBuilder();
-        for (int i = 0; i < ability.fundamentals().size(); i++) {
-            if (i > 0) {
-                forms.append(" + ");
-            }
-            forms.append(font.plainSubstrByWidth(
-                    AbilityNames.fundamental(ability.fundamentals().get(i)).getString(), 40));
+        int iconX = getX() + 4;
+        int iconY = getY() + (height - 16) / 2;
+        UiRender.icon(graphics, UiRender.fundamentalIcon(ability.fundamentals().get(0).id()), iconX, iconY, 16);
+        if (ability.fundamentals().size() > 1) {
+            int badgeSize = 9;
+            UiRender.icon(graphics,
+                    UiRender.fundamentalIcon(ability.fundamentals().get(1).id()),
+                    iconX + 16 - badgeSize, iconY + 16 - badgeSize, badgeSize);
         }
-        graphics.drawString(font, UiRender.styled(Component.literal(forms.toString())),
-                getX() + 6, getY() + height - 12, UiRender.TEXT_DIM, false);
 
-        Component tag = UiRender.styled(Component.translatable(
-                equipped ? "screen.abilitycraft.equipped" : "screen.abilitycraft.tap_equip"));
-        graphics.drawString(font, tag, getX() + width - 6 - font.width(tag), getY() + 4,
-                equipped ? UiRender.GOLD : UiRender.TEXT_DIM, false);
+        int textX = iconX + 20;
+        int nameWidth = width - 20 - 4 - 22;
+        String name = font.plainSubstrByWidth(AbilityNames.displayName(ability).getString(), nameWidth);
+        graphics.drawString(font, name, textX, getY() + 4, UiRender.TEXT, false);
+
+        if (equipped) {
+            Component tag = UiRender.styled(Component.translatable("screen.abilitycraft.equipped"));
+            graphics.drawString(font, tag, getX() + width - 4 - font.width(tag), getY() + 4,
+                    UiRender.GOLD, false);
+        }
+        if (isHoveredOrFocused()) {
+            graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x22FFFFFF);
+        }
     }
 
     @Override

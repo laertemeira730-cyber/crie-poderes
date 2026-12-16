@@ -156,7 +156,7 @@ public class AbilityCraftScreen extends Screen {
         int pillWidth = Math.max(48, font.width(pillText) + 26);
         int pillX = this.leftPos + PANEL_WIDTH - pillWidth - 8;
         UiRender.pill(graphics, pillX, this.topPos + 6, pillWidth, 14);
-        graphics.blit(XP_ICON, pillX + 4, this.topPos + 7, 0, 0, 12, 12, 12, 12);
+        graphics.blit(XP_ICON, pillX + 4, this.topPos + 7, 12, 12, 0, 0, 32, 32, 32, 32);
         graphics.drawString(font, pillText, pillX + 18, this.topPos + 10, UiRender.GOLD, false);
 
         graphics.drawString(font, UiRender.styled(Component.translatable("screen.abilitycraft.fundamentals")),

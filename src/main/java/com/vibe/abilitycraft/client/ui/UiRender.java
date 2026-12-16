@@ -2,6 +2,7 @@ package com.vibe.abilitycraft.client.ui;
 
 import com.vibe.abilitycraft.AbilityCraft;
 import net.minecraft.client.gui.GuiGraphics;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -57,26 +58,14 @@ public final class UiRender {
 
     private static void nineSlice(GuiGraphics graphics, ResourceLocation texture,
                                   int x, int y, int width, int height, int corner, int texSize) {
-        int c = corner;
-        int ix = x + c;
-        int iy = y + c;
-        int iw = Math.max(0, width - 2 * c);
-        int ih = Math.max(0, height - 2 * c);
-        int e = texSize - 2 * c;
-        graphics.blit(texture, x, y, c, c, 0, 0, c, c, texSize, texSize);
-        graphics.blit(texture, x + width - c, y, c, c, texSize - c, 0, c, c, texSize, texSize);
-        graphics.blit(texture, x, y + height - c, c, c, 0, texSize - c, c, c, texSize, texSize);
-        graphics.blit(texture, x + width - c, y + height - c, c, c, texSize - c, texSize - c, c, c, texSize, texSize);
-        if (iw > 0) {
-            graphics.blit(texture, ix, y, iw, c, c, 0, e, c, texSize, texSize);
-            graphics.blit(texture, ix, y + height - c, iw, c, c, texSize - c, e, c, texSize, texSize);
-        }
-        if (ih > 0) {
-            graphics.blit(texture, x, iy, c, ih, 0, c, c, e, texSize, texSize);
-            graphics.blit(texture, x + width - c, iy, c, ih, texSize - c, c, c, e, texSize, texSize);
-        }
-        if (iw > 0 && ih > 0) {
-            graphics.blit(texture, ix, iy, iw, ih, c, c, e, e, texSize, texSize);
-        }
+        graphics.blit(texture, x, y, width, height, 0, 0, texSize, texSize, texSize, texSize);
+    }
+
+    public static void icon(GuiGraphics graphics, ResourceLocation icon, int x, int y, int size) {
+        graphics.blit(icon, x, y, size, size, 0, 0, 32, 32, 32, 32);
+    }
+
+    public static ResourceLocation fundamentalIcon(String fundamentalId) {
+        return new ResourceLocation(AbilityCraft.MOD_ID, "textures/gui/icons/" + fundamentalId + ".png");
     }
 }

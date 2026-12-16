@@ -4,6 +4,7 @@ import com.vibe.abilitycraft.AbilityCraft;
 import com.vibe.abilitycraft.ability.AbilityResolver;
 import com.vibe.abilitycraft.ability.Fundamental;
 import com.vibe.abilitycraft.ability.AbilityProjectile;
+import com.vibe.abilitycraft.client.ui.UiRender;
 import com.vibe.abilitycraft.network.ModNetwork;
 import com.vibe.abilitycraft.network.SyncProgressS2CPacket;
 import com.vibe.abilitycraft.network.UseAbilityC2SPacket;
@@ -68,9 +69,7 @@ public final class ClientSetup {
                 int slotIndex = slot;
                 AbilityResolver.resolve(combo).ifPresent(ability -> {
                     Fundamental primary = ability.fundamentals().get(0);
-                    ResourceLocation icon = new ResourceLocation(AbilityCraft.MOD_ID,
-                            "textures/gui/icons/" + primary.id() + ".png");
-                    graphics.blit(icon, x + 2, y + 2, 0, 0, 16, 16, 16, 16);
+                    UiRender.icon(graphics, UiRender.fundamentalIcon(primary.id()), x + 2, y + 2, 16);
 
                     long remaining = ClientProgress.getCooldownRemaining(slotIndex);
                     long total = ability.cooldownTicks();
