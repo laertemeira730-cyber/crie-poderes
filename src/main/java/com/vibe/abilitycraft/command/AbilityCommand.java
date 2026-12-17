@@ -48,6 +48,11 @@ public final class AbilityCommand {
                                             "command.abilitycraft.unlocked_all", player.getName()), true);
                                     return 1;
                                 })))
+                .then(literal("spawnnpc")
+                        .executes(context -> spawnNpcs(context.getSource(), 1))
+                        .then(argument("count", IntegerArgumentType.integer(1, 20))
+                                .executes(context -> spawnNpcs(context.getSource(),
+                                        IntegerArgumentType.getInteger(context, "count")))))
                 .then(literal("reset")
                         .then(argument("player", EntityArgument.player())
                                 .executes(context -> {
@@ -75,5 +80,33 @@ public final class AbilityCommand {
     private static void sendAbility(String combo, CommandSourceStack source) {
         AbilityResolver.resolve(combo).ifPresent(ability ->
                 source.sendSuccess(() -> Component.literal("- ").append(AbilityNames.displayName(ability)), false));
+    }
+
+    private static int spawnNpcs(CommandSourceStack source, int count) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        net.minecraft.server.level.ServerLevel level = player.serverLevel();
+        net.minecraft.util.RandomSource random = level.random;
+        int spawned = 0;
+        for (int i = 0; i < count; i++) {
+            com.vibe.abilitycraft.ability.AbilityNpc npc =
+                    com.vibe.abilitycraft.AbilityCraft.ABILITY_NPC.get().create(level);
+            if (npc == null) {
+                continue;
+            }
+            double x = player.getX() + (random.nextDouble() - 0.5) * 8.0;
+            double z = player.getZ() + (random.nextDouble() - 0.5) * 8.0;
+            net.minecraft.core.BlockPos ground = level.getHeightmapPos(
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    net.minecraft.core.BlockPos.containing(x, player.getY(), z));
+            npc.moveTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5,
+                    random.nextFloat() * 360.0F, 0.0F);
+            npc.setCustomName(Component.translatable("entity.abilitycraft.ability_npc"));
+            level.addFreshEntity(npc);
+            spawned++;
+        }
+        final int spawnedFinal = spawned;
+        source.sendSuccess(() -> Component.translatable(
+                "command.abilitycraft.npc_spawned", spawnedFinal, player.getName()), true);
+        return spawnedFinal;
     }
 }

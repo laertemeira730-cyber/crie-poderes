@@ -10,6 +10,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -39,7 +40,7 @@ public class ZoneEffectEntity extends Entity {
         this.noPhysics = true;
     }
 
-    public static ZoneEffectEntity spawn(ServerLevel level, Player owner, AbilityDefinition ability) {
+    public static ZoneEffectEntity spawn(ServerLevel level, LivingEntity owner, AbilityDefinition ability) {
         ZoneEffectEntity entity = new ZoneEffectEntity(AbilityCraft.ZONE_EFFECT.get(), level);
         entity.setPos(owner.getX(), owner.getY(), owner.getZ());
         entity.comboId = ability.comboId();
@@ -80,14 +81,21 @@ public class ZoneEffectEntity extends Entity {
     }
 
     private void damageInside(ServerLevel level, Vec3 center) {
-        Player owner = this.ownerId != null ? level.getPlayerByUUID(this.ownerId) : null;
-        if (owner == null) {
+        Entity ownerEntity = this.ownerId != null ? level.getEntity(this.ownerId) : null;
+        if (!(ownerEntity instanceof LivingEntity owner)) {
             return;
         }
         AABB box = new AABB(center, center).inflate(this.radius, 4.0, this.radius);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box,
                 entity -> entity != owner && entity.isAlive() && !entity.isAlliedTo(owner));
-        DamageSource source = owner.damageSources().playerAttack(owner);
+        DamageSource source;
+        if (owner instanceof Player player) {
+            source = level.damageSources().playerAttack(player);
+        } else if (owner instanceof Mob mob) {
+            source = level.damageSources().mobAttack(mob);
+        } else {
+            source = level.damageSources().magic();
+        }
         for (LivingEntity target : targets) {
             target.hurt(source, this.ability.damage() * 0.75F);
             applyEnemyEffects(target);
