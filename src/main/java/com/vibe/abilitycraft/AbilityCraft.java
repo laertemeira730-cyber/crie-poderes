@@ -77,6 +77,11 @@ public class AbilityCraft {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::register);
+        event.enqueueWork(() -> net.minecraft.world.entity.SpawnPlacements.register(
+                ABILITY_NPC.get(),
+                net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.vibe.abilitycraft.ability.AbilityNpc::checkAbilityNpcSpawnRules));
     }
 
     private void onEntityAttributes(net.minecraftforge.event.entity.EntityAttributeCreationEvent event) {

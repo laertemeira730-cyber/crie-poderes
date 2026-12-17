@@ -38,6 +38,7 @@
   "message.abilitycraft.no_levels": "Níveis de XP insuficientes! Você precisa de %s níveis.",
   "message.abilitycraft.none_equipped": "Nenhuma habilidade equipada! Crie uma com [K].",
   "message.abilitycraft.cooldown": "Habilidade em recarga: %ss",
+  "message.abilitycraft.npc_killed": "Matou um NPC de Habilidade: +%s níveis de XP!",
   "command.abilitycraft.xp_given": "Deu %s níveis de XP para %s",
   "command.abilitycraft.npc_spawned": "Criou %s NPC(s) de Habilidade perto de %s",
   "entity.abilitycraft.ability_npc": "NPC de Habilidade",

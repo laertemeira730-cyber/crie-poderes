@@ -1,25 +1,32 @@
 package com.vibe.abilitycraft.ability;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +40,7 @@ public class AbilityNpc extends PathfinderMob {
     private static final float MAX_CAST_RANGE_SQR = 20.0F * 20.0F;
     private static final int MIN_COOLDOWN_TICKS = 80;
     private static final int COOLDOWN_VARIATION_TICKS = 80;
+    private static final int XP_LEVELS_ON_KILL = 15;
 
     public AbilityNpc(EntityType<? extends AbilityNpc> type, Level level) {
         super(type, level);
@@ -118,8 +126,24 @@ public class AbilityNpc extends PathfinderMob {
     }
 
     @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (!this.level().isClientSide && source.getEntity() instanceof ServerPlayer player) {
+            player.giveExperienceLevels(XP_LEVELS_ON_KILL);
+            player.displayClientMessage(Component.translatable("message.abilitycraft.npc_killed",
+                    XP_LEVELS_ON_KILL), true);
+        }
+    }
+
+    public static boolean checkAbilityNpcSpawnRules(EntityType<? extends PathfinderMob> type, LevelAccessor level,
+                                                    MobSpawnType reason, BlockPos pos, RandomSource random) {
+        return level.canSeeSky(pos.above())
+                && level.getBrightness(LightLayer.SKY, pos) > 8;
+    }
+
+    @Override
     public boolean removeWhenFarAway(double distance) {
-        return false;
+        return distance > 128.0D;
     }
 
     @Override
