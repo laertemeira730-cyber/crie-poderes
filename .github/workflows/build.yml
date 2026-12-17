@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,3 +32,14 @@ jobs:
         with:
           name: abilitycraft-jar
           path: build/libs/*.jar
+
+      - name: Publish jar to latest release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest build
+          body: Most recent successful build from main. Download the .jar directly.
+          files: build/libs/*.jar
+          overwrite_files: true
+          make_latest: true
