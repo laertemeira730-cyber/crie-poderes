@@ -39,6 +39,8 @@
   "message.abilitycraft.none_equipped": "Nenhuma habilidade equipada! Crie uma com [K].",
   "message.abilitycraft.cooldown": "Habilidade em recarga: %ss",
   "command.abilitycraft.xp_given": "Deu %s níveis de XP para %s",
+  "command.abilitycraft.npc_spawned": "Criou %s NPC(s) de Habilidade perto de %s",
+  "entity.abilitycraft.ability_npc": "NPC de Habilidade",
   "command.abilitycraft.unlocked_all": "Todos os fundamentos desbloqueados para %s",
   "command.abilitycraft.reset": "Progresso do Ability Craft resetado para %s",
   "command.abilitycraft.info": "%s: nível %s, %s/%s fundamentos desbloqueados. Habilidades:",

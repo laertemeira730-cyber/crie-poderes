@@ -46,6 +46,7 @@ public final class ClientSetup {
             event.registerEntityRenderer(AbilityCraft.ABILITY_PROJECTILE.get(), AbilityProjectileRenderer::new);
             event.registerEntityRenderer(AbilityCraft.EFFECT_BLOCK.get(), EffectBlockRenderer::new);
             event.registerEntityRenderer(AbilityCraft.ZONE_EFFECT.get(), ZoneEffectRenderer::new);
+            event.registerEntityRenderer(AbilityCraft.ABILITY_NPC.get(), AbilityNpcRenderer::new);
         }
 
         @SubscribeEvent

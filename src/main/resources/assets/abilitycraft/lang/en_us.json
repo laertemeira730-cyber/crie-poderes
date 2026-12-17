@@ -39,6 +39,8 @@
   "message.abilitycraft.none_equipped": "No ability equipped! Craft one with [K].",
   "message.abilitycraft.cooldown": "Ability on cooldown: %ss",
   "command.abilitycraft.xp_given": "Gave %s XP levels to %s",
+  "command.abilitycraft.npc_spawned": "Spawned %s Ability NPC(s) near %s",
+  "entity.abilitycraft.ability_npc": "Ability NPC",
   "command.abilitycraft.unlocked_all": "Unlocked all fundamentals for %s",
   "command.abilitycraft.reset": "Reset Ability Craft progress for %s",
   "command.abilitycraft.info": "%s: level %s, %s/%s fundamentals unlocked. Abilities:",

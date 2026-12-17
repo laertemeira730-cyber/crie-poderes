@@ -1,6 +1,7 @@
 package com.vibe.abilitycraft;
 
 import com.mojang.logging.LogUtils;
+import com.vibe.abilitycraft.ability.AbilityNpc;
 import com.vibe.abilitycraft.ability.AbilityProjectile;
 import com.vibe.abilitycraft.ability.EffectBlockEntity;
 import com.vibe.abilitycraft.ability.ZoneEffectEntity;
@@ -49,6 +50,14 @@ public class AbilityCraft {
                     .updateInterval(4)
                     .build("effect_block"));
 
+    public static final RegistryObject<EntityType<AbilityNpc>> ABILITY_NPC =
+            ENTITY_TYPES.register("ability_npc", () -> EntityType.Builder
+                    .<AbilityNpc>of(AbilityNpc::new, MobCategory.CREATURE)
+                    .sized(0.6F, 1.8F)
+                    .clientTrackingRange(10)
+                    .updateInterval(2)
+                    .build("ability_npc"));
+
     public static final RegistryObject<EntityType<ZoneEffectEntity>> ZONE_EFFECT =
             ENTITY_TYPES.register("zone_effect", () -> EntityType.Builder
                     .<ZoneEffectEntity>of(ZoneEffectEntity::new, MobCategory.MISC)
@@ -61,12 +70,17 @@ public class AbilityCraft {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ENTITY_TYPES.register(modBus);
         modBus.addListener(this::commonSetup);
+        modBus.addListener(this::onEntityAttributes);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         MinecraftForge.EVENT_BUS.register(this);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::register);
+    }
+
+    private void onEntityAttributes(net.minecraftforge.event.entity.EntityAttributeCreationEvent event) {
+        event.put(ABILITY_NPC.get(), AbilityNpc.createAttributes().build());
     }
 
     @SubscribeEvent

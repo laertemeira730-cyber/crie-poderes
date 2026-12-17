@@ -13,6 +13,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
@@ -39,7 +40,7 @@ public class AbilityProjectile extends ThrowableProjectile {
         this.entityData.set(DATA_COLOR, ability.color());
     }
 
-    public AbilityProjectile(ServerLevel level, Player owner, AbilityDefinition ability) {
+    public AbilityProjectile(ServerLevel level, LivingEntity owner, AbilityDefinition ability) {
         super(AbilityCraft.ABILITY_PROJECTILE.get(), owner, level);
         this.ability = ability;
         this.entityData.set(DATA_COLOR, ability.color());
@@ -77,7 +78,7 @@ public class AbilityProjectile extends ThrowableProjectile {
         super.onHitEntity(result);
         if (this.level() instanceof ServerLevel level && this.ability != null
                 && result.getEntity() instanceof LivingEntity target && target != this.getOwner()) {
-            DamageSource source = this.damageSources().playerAttack(getOwnerPlayer());
+            DamageSource source = attackSource(result.getEntity().damageSources());
             target.hurt(source, this.ability.damage());
             target.knockback(this.ability.knockback() * 0.5,
                     this.getX() - target.getX(), this.getZ() - target.getZ());
@@ -93,14 +94,14 @@ public class AbilityProjectile extends ThrowableProjectile {
     }
 
     private void damageAround() {
-        if (this.ability == null || !(this.getOwner() instanceof Player owner)) {
+        if (this.ability == null || !(this.getOwner() instanceof LivingEntity owner)) {
             return;
         }
         ServerLevel level = (ServerLevel) level();
         var targets = level.getEntitiesOfClass(LivingEntity.class,
                 this.getBoundingBox().inflate(this.ability.radius() * 0.5),
                 entity -> entity != owner && entity.isAlive() && !entity.isAlliedTo(owner));
-        DamageSource source = this.damageSources().playerAttack(owner);
+        DamageSource source = attackSource(level.damageSources());
         for (LivingEntity target : targets) {
             target.hurt(source, this.ability.damage() * 0.5F);
             applyEnemyEffects(target);
@@ -120,8 +121,14 @@ public class AbilityProjectile extends ThrowableProjectile {
         }
     }
 
-    private Player getOwnerPlayer() {
-        return this.getOwner() instanceof Player player ? player : null;
+    private DamageSource attackSource(net.minecraft.world.damagesource.DamageSources sources) {
+        if (this.getOwner() instanceof Player player) {
+            return sources.playerAttack(player);
+        }
+        if (this.getOwner() instanceof Mob mob) {
+            return sources.mobAttack(mob);
+        }
+        return sources.magic();
     }
 
     @Override

@@ -11,6 +11,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -26,87 +28,83 @@ public final class AbilityExecutor {
     private AbilityExecutor() {
     }
 
-    public static void execute(ServerPlayer player, AbilityDefinition ability) {
+    public static void execute(LivingEntity caster, AbilityDefinition ability) {
         if (ability.fundamentals().contains(Fundamental.ZONE)) {
-            executeZone(player, ability);
+            executeZone(caster, ability);
             return;
         }
         switch (ability.form()) {
-            case PROJECTILE -> executeProjectile(player, ability);
-            case BURST -> executeBurst(player, ability);
-            case DASH -> executeDash(player, ability);
-            case AURA -> executeAura(player, ability);
+            case PROJECTILE -> executeProjectile(caster, ability);
+            case BURST -> executeBurst(caster, ability);
+            case DASH -> executeDash(caster, ability);
+            case AURA -> executeAura(caster, ability);
         }
     }
 
-    private static void executeProjectile(ServerPlayer player, AbilityDefinition ability) {
-        ServerLevel level = player.serverLevel();
-        AbilityProjectile projectile = new AbilityProjectile(level, player, ability);
-        projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, ability.projectileSpeed() * 0.5F, 1.0F);
+    private static void executeProjectile(LivingEntity caster, AbilityDefinition ability) {
+        ServerLevel level = serverLevel(caster);
+        AbilityProjectile projectile = new AbilityProjectile(level, caster, ability);
+        projectile.shootFromRotation(caster, caster.getXRot(), caster.getYRot(), 0.0F,
+                ability.projectileSpeed() * 0.5F, 1.0F);
         level.addFreshEntity(projectile);
-        AbilityFx.streak(level, player.position(), player.position().add(player.getLookAngle().scale(3.0)),
+        AbilityFx.streak(level, caster.position(), caster.position().add(caster.getLookAngle().scale(3.0)),
                 AbilityFx.dust(ability, 1.0F));
-        playSound(level, player.position(), SoundEvents.TRIDENT_THROW, ability);
-        player.displayClientMessage(Component.translatable("message.abilitycraft.used",
-                AbilityNames.displayName(ability)), true);
+        playSound(level, caster.position(), SoundEvents.TRIDENT_THROW, ability);
+        announceUse(caster, ability);
     }
 
-    private static void executeBurst(ServerPlayer player, AbilityDefinition ability) {
-        ServerLevel level = player.serverLevel();
-        Vec3 center = player.position();
+    private static void executeBurst(LivingEntity caster, AbilityDefinition ability) {
+        ServerLevel level = serverLevel(caster);
+        Vec3 center = caster.position();
         level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y + 1.0, center.z,
                 4, 1.0, 0.5, 1.0, 0.0);
         AbilityFx.ring(level, center, ability.radius(), AbilityFx.dust(ability, 1.4F));
         AbilityFx.impactBurst(level, center, ability);
-        damageAround(player, ability, center);
+        damageAround(caster, ability, center);
         spawnImpactBlocks(level, center, ability);
         playSound(level, center, SoundEvents.GENERIC_EXPLODE, ability);
-        player.displayClientMessage(Component.translatable("message.abilitycraft.used",
-                AbilityNames.displayName(ability)), true);
+        announceUse(caster, ability);
     }
 
-    private static void executeDash(ServerPlayer player, AbilityDefinition ability) {
-        ServerLevel level = player.serverLevel();
-        Vec3 from = player.position();
-        Vec3 look = player.getLookAngle();
-        player.setDeltaMovement(look.scale(1.8).add(0.0, 0.2, 0.0));
-        player.hurtMarked = true;
+    private static void executeDash(LivingEntity caster, AbilityDefinition ability) {
+        ServerLevel level = serverLevel(caster);
+        Vec3 from = caster.position();
+        Vec3 look = caster.getLookAngle();
+        caster.setDeltaMovement(look.scale(1.8).add(0.0, 0.2, 0.0));
+        caster.hurtMarked = true;
         AbilityFx.streak(level, from, from.add(look.scale(3.5)), AbilityFx.dust(ability, 1.1F));
-        level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.5, player.getZ(),
+        level.sendParticles(ParticleTypes.CLOUD, caster.getX(), caster.getY() + 0.5, caster.getZ(),
                 25, 0.5, 0.3, 0.5, 0.05);
-        damageAround(player, ability, from);
+        damageAround(caster, ability, from);
         spawnImpactBlocks(level, from.add(look.scale(2.0)), ability);
-        playSound(level, player.position(), SoundEvents.ELYTRA_FLYING, ability);
-        player.displayClientMessage(Component.translatable("message.abilitycraft.used",
-                AbilityNames.displayName(ability)), true);
+        playSound(level, caster.position(), SoundEvents.ELYTRA_FLYING, ability);
+        announceUse(caster, ability);
     }
 
-    private static void executeAura(ServerPlayer player, AbilityDefinition ability) {
-        ServerLevel level = player.serverLevel();
+    private static void executeAura(LivingEntity caster, AbilityDefinition ability) {
+        ServerLevel level = serverLevel(caster);
         Set<MobEffect> effects = new LinkedHashSet<>();
         for (Fundamental fundamental : ability.fundamentals()) {
             effects.addAll(fundamental.selfEffects());
         }
         for (MobEffect effect : effects) {
-            player.addEffect(new MobEffectInstance(effect, ability.durationTicks(), 1));
+            caster.addEffect(new MobEffectInstance(effect, ability.durationTicks(), 1));
         }
-        AbilityFx.column(level, player.position(), 1.0, AbilityFx.dust(ability, 1.0F), 40);
-        AbilityFx.ring(level, player.position(), 1.5, AbilityFx.dust(ability, 1.2F));
-        playSound(level, player.position(), SoundEvents.PLAYER_LEVELUP, ability);
-        player.displayClientMessage(Component.translatable("message.abilitycraft.used",
-                AbilityNames.displayName(ability)), true);
+        AbilityFx.column(level, caster.position(), 1.0, AbilityFx.dust(ability, 1.0F), 40);
+        AbilityFx.ring(level, caster.position(), 1.5, AbilityFx.dust(ability, 1.2F));
+        playSound(level, caster.position(), SoundEvents.PLAYER_LEVELUP, ability);
+        announceUse(caster, ability);
     }
 
-    private static void executeZone(ServerPlayer player, AbilityDefinition ability) {
-        ServerLevel level = player.serverLevel();
-        Vec3 center = player.position();
-        ZoneEffectEntity zone = ZoneEffectEntity.spawn(level, player, ability);
+    private static void executeZone(LivingEntity caster, AbilityDefinition ability) {
+        ServerLevel level = serverLevel(caster);
+        Vec3 center = caster.position();
+        ZoneEffectEntity zone = ZoneEffectEntity.spawn(level, caster, ability);
         AbilityFx.ring(level, center, zone.getRadius(), AbilityFx.dust(ability, 1.6F));
         AbilityFx.ring(level, center, zone.getRadius() * 0.6, AbilityFx.dust(ability, 1.2F));
         AbilityFx.column(level, center, ability.radius(), AbilityFx.dust(ability, 1.0F), 30);
         playSound(level, center, SoundEvents.BEACON_ACTIVATE, ability);
-        player.displayClientMessage(Component.translatable("message.abilitycraft.used",
-                AbilityNames.displayName(ability)), true);
+        announceUse(caster, ability);
     }
 
     public static void spawnImpactBlocks(ServerLevel level, Vec3 center, AbilityDefinition ability) {
@@ -135,12 +133,12 @@ public final class AbilityExecutor {
         }
     }
 
-    private static void damageAround(ServerPlayer player, AbilityDefinition ability, Vec3 center) {
-        ServerLevel level = player.serverLevel();
+    private static void damageAround(LivingEntity caster, AbilityDefinition ability, Vec3 center) {
+        ServerLevel level = serverLevel(caster);
         AABB box = new AABB(center, center).inflate(ability.radius());
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box,
-                entity -> entity != player && entity.isAlive() && !entity.isAlliedTo(player));
-        DamageSource source = player.damageSources().playerAttack(player);
+                entity -> entity != caster && entity.isAlive() && !entity.isAlliedTo(caster));
+        DamageSource source = attackSource(level, caster);
         for (LivingEntity target : targets) {
             target.hurt(source, ability.damage());
             target.knockback(ability.knockback() * 0.5,
@@ -156,6 +154,30 @@ public final class AbilityExecutor {
         }
         for (MobEffect effect : effects) {
             target.addEffect(new MobEffectInstance(effect, 100, 0));
+        }
+    }
+
+    private static ServerLevel serverLevel(LivingEntity entity) {
+        if (entity.level() instanceof ServerLevel level) {
+            return level;
+        }
+        throw new IllegalStateException("Ability executed off the server");
+    }
+
+    private static DamageSource attackSource(ServerLevel level, LivingEntity caster) {
+        if (caster instanceof Player player) {
+            return level.damageSources().playerAttack(player);
+        }
+        if (caster instanceof Mob mob) {
+            return level.damageSources().mobAttack(mob);
+        }
+        return level.damageSources().magic();
+    }
+
+    private static void announceUse(LivingEntity caster, AbilityDefinition ability) {
+        if (caster instanceof ServerPlayer player) {
+            player.displayClientMessage(Component.translatable("message.abilitycraft.used",
+                    AbilityNames.displayName(ability)), true);
         }
     }
 
