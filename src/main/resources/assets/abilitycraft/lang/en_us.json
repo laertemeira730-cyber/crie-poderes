@@ -38,6 +38,7 @@
   "message.abilitycraft.no_levels": "Not enough XP levels! You need %s levels.",
   "message.abilitycraft.none_equipped": "No ability equipped! Craft one with [K].",
   "message.abilitycraft.cooldown": "Ability on cooldown: %ss",
+  "message.abilitycraft.npc_killed": "Killed an Ability NPC: +%s XP levels!",
   "command.abilitycraft.xp_given": "Gave %s XP levels to %s",
   "command.abilitycraft.npc_spawned": "Spawned %s Ability NPC(s) near %s",
   "entity.abilitycraft.ability_npc": "Ability NPC",
