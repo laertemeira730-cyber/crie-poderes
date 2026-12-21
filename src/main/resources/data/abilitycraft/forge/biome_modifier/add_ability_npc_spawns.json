@@ -4,9 +4,9 @@
   "spawners": [
     {
       "type": "abilitycraft:ability_npc",
-      "weight": 60,
+      "weight": 95,
       "minCount": 1,
-      "maxCount": 2
+      "maxCount": 3
     }
   ]
 }
