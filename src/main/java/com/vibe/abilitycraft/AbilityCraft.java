@@ -52,7 +52,7 @@ public class AbilityCraft {
 
     public static final RegistryObject<EntityType<AbilityNpc>> ABILITY_NPC =
             ENTITY_TYPES.register("ability_npc", () -> EntityType.Builder
-                    .<AbilityNpc>of(AbilityNpc::new, MobCategory.CREATURE)
+                    .<AbilityNpc>of(AbilityNpc::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.8F)
                     .clientTrackingRange(10)
                     .updateInterval(2)

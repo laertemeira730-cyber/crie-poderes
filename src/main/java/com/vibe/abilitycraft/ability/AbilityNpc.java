@@ -137,7 +137,8 @@ public class AbilityNpc extends PathfinderMob {
 
     public static boolean checkAbilityNpcSpawnRules(EntityType<? extends PathfinderMob> type, LevelAccessor level,
                                                     MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return level.canSeeSky(pos.above())
+        return level.dayTime() % 24000L < 12000L
+                && level.canSeeSky(pos.above())
                 && level.getBrightness(LightLayer.SKY, pos) > 8;
     }
 
